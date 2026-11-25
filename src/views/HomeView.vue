@@ -1,9 +1,28 @@
 <script setup lang="ts">
-import { LMap, LTileLayer } from '@maxel01/vue-leaflet'
+import { LMap, LMarker, LTileLayer, LTooltip } from '@maxel01/vue-leaflet'
+import { LatLng } from 'leaflet'
 import { ref, useTemplateRef } from 'vue'
+
+const getLocation = (): LatLng | null => {
+  const loc = localStorage.getItem("location")
+  if (!loc) {
+    return null
+  }
+
+  try {
+    const parsed = JSON.parse(loc)
+    if (parsed && typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
+      return new LatLng(parsed.lat, parsed.lon)
+    }
+  } catch (err) {
+    console.error("Error while parsing location: ", err)
+  }
+  return null
+}
 
 const map = useTemplateRef('map')
 const zoom = ref(13)
+const center = ref<LatLng | null>(getLocation())
 
 const onMapReady = () => {
   console.log(map.value.leafletObject)
@@ -12,12 +31,12 @@ const onMapReady = () => {
 
 <template>
   <div class="page-container">
-  <div class="map-wrapper" >
+  <div v-if="center" class="map-wrapper" >
     <LMap
     ref="map"
     :zoom="zoom"
     :max-zoom="18"
-    :center="[65.02087, 25.47330]"
+    :center="center"
     @ready="onMapReady"
     >
     <LTileLayer
@@ -26,7 +45,13 @@ const onMapReady = () => {
         layer-type="base"
         name="OpenStreetMap"
       />
+      <LMarker v-if="center" :lat-lng="center">
+        <LTooltip>Moi</LTooltip>
+      </LMarker>
   </LMap>
+  </div>
+  <div v-else class="error-message">
+    <p>User location not found. Please set or allow your location to view the map.</p>
   </div>
   <div class="buttons">
     <v-btn>Button 1</v-btn>
