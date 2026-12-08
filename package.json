@@ -15,7 +15,9 @@
   },
   "dependencies": {
     "@maxel01/vue-leaflet": "^1.0.0-beta.10",
+    "@vue/devtools-api": "^8.2.1",
     "leaflet": "^2.0.0-beta.3",
+    "pinia": "^4.1.0",
     "vite-plugin-vuetify": "^2.1.3",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1",
