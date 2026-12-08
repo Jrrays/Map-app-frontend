@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import 'leaflet/dist/leaflet.css'
@@ -8,6 +9,7 @@ import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 
+const pinia = createPinia()
 const app = createApp(App)
 
 const vuetify = createVuetify({
@@ -17,5 +19,6 @@ const vuetify = createVuetify({
 
 app.use(router)
 app.use(vuetify)
+app.use(pinia)
 
 app.mount('#app')
