@@ -24,39 +24,27 @@ const map = useTemplateRef('map')
 const zoom = ref(13)
 const center = ref<LatLng | null>(getLocation())
 
-const onMapReady = () => {
-  console.log(map.value.leafletObject)
-}
 </script>
 
 <template>
   <div class="page-container">
-  <div v-if="center" class="map-wrapper" >
-    <LMap
-    ref="map"
-    :zoom="zoom"
-    :max-zoom="18"
-    :center="center"
-    @ready="onMapReady"
-    >
-    <LTileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution="&amp;copy; <a href=&quot;https://www.openstreetmap.org/&quot;>OpenStreetMap</a> contributors"
-        layer-type="base"
-        name="OpenStreetMap"
-      />
-      <LMarker v-if="center" :lat-lng="center">
-        <LTooltip>Moi</LTooltip>
-      </LMarker>
-  </LMap>
-  </div>
-  <div v-else class="error-message">
-    <p>User location not found. Please set or allow your location to view the map.</p>
-  </div>
-  <div class="buttons">
-    <v-btn>Button 1</v-btn>
-    <v-btn>Button 2</v-btn>
-  </div>
+    <div v-if="center" class="map-wrapper">
+      <LMap ref="map" :zoom="zoom" :max-zoom="18" :center="center">
+        <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&amp;copy; <a href=&quot;https://www.openstreetmap.org/&quot;>OpenStreetMap</a> contributors"
+          layer-type="base" name="OpenStreetMap" />
+        <LMarker v-if="center" :lat-lng="center">
+          <LTooltip>Moi</LTooltip>
+        </LMarker>
+      </LMap>
+    </div>
+    <div v-else class="error-message">
+      <p>User location not found. Please set or allow your location to view the map.</p>
+    </div>
+    <div class="buttons">
+      <v-btn>Button 1</v-btn>
+      <v-btn>Button 2</v-btn>
+    </div>
   </div>
 </template>
 
