@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/userAuth'
 import HomeView from '@/views/HomeView.vue'
 import LoginView from '@/views/LoginView.vue'
 
@@ -12,7 +13,10 @@ const router = createRouter({
     {
       path: '/home',
       name: 'home',
-      component: HomeView
+      component: HomeView,
+      meta: {
+        requiresAuth: true
+      }
     },
     {
       path: '/login',
@@ -20,6 +24,19 @@ const router = createRouter({
       component: LoginView
     }
   ],
+})
+
+router.beforeEach((to) => {
+  const store = useAuthStore()
+  if (to.meta.requiresAuth) {
+    if (store.isAuthenticated) {
+      return
+    } else {
+      return "/login"
+    }
+} else {
+  return
+}
 })
 
 export default router
