@@ -26,17 +26,17 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const store = useAuthStore()
-  if (to.meta.requiresAuth) {
-    if (store.isAuthenticated) {
-      return
-    } else {
-      return "/login"
-    }
-} else {
-  return
-}
+  if (!store.isInitialized) {
+    await store.fetchUser()
+  }
+  if (to.meta.requiresAuth && !store.isAuthenticated) {
+    return '/login'
+  }
+  if (to.path === 'login' && store.isAuthenticated) {
+    return '/home'
+  }
 })
 
 export default router
