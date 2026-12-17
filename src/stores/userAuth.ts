@@ -7,11 +7,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => user.value !== null)
 
+  const url = new URL("http://" + import.meta.env.VITE_SERVER_HOST + ":" + import.meta.env.VITE_SERVER_PORT)
+
   //Sync the store with the HttpOnly when the ap starts
 
-  async function fetchUser(): Promise<void> {
+  async function fetchUser() {
     try {
-      const res = await fetch('api/me', { //Change the path, maybe?
+      const res = await fetch(url + 'api/me', {
         credentials: 'include'
       })
       if (res.ok) {
@@ -27,26 +29,34 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function login(username : string, password : string): Promise<void> {
-    const res = await fetch('/api/login', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      credentials: 'include',
-      body: JSON.stringify({username, password})
-    })
-    if (!res.ok) {
-      throw new Error("Invalid credentials")
+  async function login(username: string, password: string) {
+    console.log(url)
+    try {
+      const res = await fetch(url + 'api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username, password })
+      })
+      if (!res.ok) {
+        user.value = null
+        throw new Error("Invalid credentials")
+      } else {
+        user.value = await res.json()
+      }
+    } catch (err) {
+      console.error(err)
     }
     await fetchUser()
   }
 
-  async function logout() : Promise<void> {
-    await fetch('api/logout', {
+  async function logout() {
+    await fetch("api/logout", {
       method: 'POST',
       credentials: 'include'
     })
     user.value = null
   }
 
-  return {user, isAuthenticated, fetchUser, login, logout}
+  return { user, isAuthenticated, isInitialized, fetchUser, login, logout }
 })

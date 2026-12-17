@@ -1,15 +1,29 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useAuthStore } from '@/stores/userAuth';
+import router from '@/router';
 
 const form = ref(false)
-const username = ref(null)
-const password = ref(null)
+const username = ref<string | null>(null)
+const password = ref<string | null>(null)
 const loading = ref(false)
+const errorMessage = ref("")
+const store = useAuthStore()
 
-function onSubmit() {
-  if (form.value) return
+async function onSubmit() {
+  if (!form.value || !username.value || ! password.value) return
+
+  errorMessage.value = ""
   loading.value = true
-  setTimeout(() => (loading.value = false), 2000)
+
+  try {
+    await store.login(username.value, password.value)
+    await router.push({name: 'home'})
+  } catch (err) {
+    errorMessage.value = err instanceof Error ? err.message : "Login failed"
+  } finally {
+    loading.value = false
+  }
 }
 
 function required(v : string) {
